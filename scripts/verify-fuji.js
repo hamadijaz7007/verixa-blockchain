@@ -25,7 +25,7 @@ async function main() {
       demoId,
       "Alice Johnson",
       "Blockchain & Smart Contract Engineering",
-      "CertiChain University"
+      "VERISYL University"
     );
     await tx.wait();
     console.log("Issued Tx:", tx.hash);
@@ -90,7 +90,7 @@ async function main() {
       revokedId,
       "Bob Smith",
       "Distributed Systems",
-      "CertiChain University"
+      "VERISYL University"
     );
     await txIssue.wait();
     console.log(`Revoking ${revokedId}...`);

@@ -1,4 +1,4 @@
-window.CERTICHAIN_CONTRACT = {
+window.VERISYL_CONTRACT = {
   "contractAddress": "0x12fcEc3C30DD10C6752fD4eafA9A2528c6bBc73E",
   "transactionHash": "0xe04af05b048ebc81f62a5643c48f6a9ef22fcdd62648009f700a8fedb8eb0c4a",
   "network": "fuji",

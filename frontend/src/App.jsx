@@ -6,12 +6,12 @@ import VerifyPage from "./components/VerifyPage";
 import IssuePage from "./components/IssuePage";
 import AdminDashboard from "./components/AdminDashboard";
 import Footer from "./components/Footer";
-import { useCertiChain } from "./blockchain/useCertiChain";
+import { useVERISYL } from "./blockchain/useVERISYL";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("home");
   const [globalError, setGlobalError] = useState("");
-  const chain = useCertiChain();
+  const chain = useVERISYL();
 
   const handleNavigate = (tab, anchorId = null) => {
     setActiveTab(tab);

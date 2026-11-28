@@ -1,6 +1,6 @@
 # VERISYL – Blockchain-Based Certificate Verification System
 
-CertiChain is a beginner-friendly, decentralized web application built on the **Avalanche Fuji C-Chain Testnet**. It enables an authorized institution (the smart contract owner) to issue and revoke digital certificates on-chain, while allowing anyone (employers, universities, or students) to verify a certificate's authenticity instantly—without needing a crypto wallet.
+VERISYL is a beginner-friendly, decentralized web application built on the **Avalanche Fuji C-Chain Testnet**. It enables an authorized institution (the smart contract owner) to issue and revoke digital certificates on-chain, while allowing anyone (employers, universities, or students) to verify a certificate's authenticity instantly—without needing a crypto wallet.
 
 ---
 
@@ -113,7 +113,7 @@ npx hardhat test
 ## Avalanche Fuji Deployment Instructions
 
 1. **Install MetaMask** from [metamask.io](https://metamask.io/) and create/select a testnet account.
-2. **Add Avalanche Fuji C-Chain** in MetaMask (or click **Switch to Avalanche Fuji** in the CertiChain web app):
+2. **Add Avalanche Fuji C-Chain** in MetaMask (or click **Switch to Avalanche Fuji** in the VERISYL web app):
    - **Network Name:** Avalanche Fuji C-Chain
    - **RPC URL:** `https://api.avax-test.network/ext/bc/C/rpc`
    - **Chain ID:** `43113`

@@ -67,10 +67,10 @@ function createFujiReadProvider(url = FUJI_CONFIG.rpcUrl) {
 }
 
 /**
- * Preserves the exact CertiChain Ethers.js + MetaMask + Avalanche Fuji integration.
+ * Preserves the exact VERISYL Ethers.js + MetaMask + Avalanche Fuji integration.
  * Uses the deployed contract address & ABI from frontend/contract.json without modifying backend logic.
  */
-export function useCertiChain() {
+export function useVERISYL() {
   const contractAddress = contractData?.contractAddress || null;
   const contractAbi = contractData?.abi || null;
   const deployTxHash = contractData?.transactionHash || null;
@@ -226,8 +226,8 @@ export function useCertiChain() {
   const isFuji = currentChainId === FUJI_CONFIG.chainIdNumber;
   const isOwner = Boolean(
     isConnected &&
-      contractOwner &&
-      currentAccount.toLowerCase() === contractOwner.toLowerCase()
+    contractOwner &&
+    currentAccount.toLowerCase() === contractOwner.toLowerCase()
   );
   const isContractReady = Boolean(contractAddress && Array.isArray(contractAbi));
 

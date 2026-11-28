@@ -17,7 +17,7 @@ import {
   extractReadableError,
   getNetworkName,
   shortenAddress,
-} from "../blockchain/useCertiChain";
+} from "../blockchain/useVERISYL";
 
 export default function AdminDashboard({
   contractAddress,
@@ -150,9 +150,8 @@ export default function AdminDashboard({
           </div>
           <div className="mt-2 flex items-center gap-2 text-xs">
             <span
-              className={`h-2 w-2 rounded-full ${
-                !isConnected || isFuji ? "bg-[#20DDA0]" : "bg-[#FF5C78]"
-              }`}
+              className={`h-2 w-2 rounded-full ${!isConnected || isFuji ? "bg-[#20DDA0]" : "bg-[#FF5C78]"
+                }`}
             />
             <span className="text-[#91A3BC]">
               Target: Avalanche Fuji (Chain ID 43113)
@@ -307,9 +306,8 @@ export default function AdminDashboard({
                 >
                   <div>
                     <span
-                      className={`font-bold ${
-                        tx.type === "Issued" ? "text-[#20DDA0]" : "text-[#FF5C78]"
-                      }`}
+                      className={`font-bold ${tx.type === "Issued" ? "text-[#20DDA0]" : "text-[#FF5C78]"
+                        }`}
                     >
                       {tx.type}
                     </span>{" "}

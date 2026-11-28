@@ -144,7 +144,7 @@ export default function LandingPage({ onNavigate }) {
             Protocol Workflow
           </span>
           <h2 className="mt-2 font-display text-3xl font-bold text-[#F4F8FF] sm:text-4xl">
-            How CertiChain Works
+            How VERISYL Works
           </h2>
         </motion.div>
 
@@ -188,7 +188,7 @@ export default function LandingPage({ onNavigate }) {
         </div>
       </section>
 
-      {/* WHY CERTICHAIN (ABOUT) */}
+      {/* WHY VERISYL (ABOUT) */}
       <section id="about-section" className="mx-auto max-w-7xl px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -198,7 +198,7 @@ export default function LandingPage({ onNavigate }) {
           className="mb-12 text-center"
         >
           <span className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-[#16C8FF]">
-            Why CertiChain
+            Why VERISYL
           </span>
           <h2 className="mt-2 font-display text-3xl font-bold text-[#F4F8FF] sm:text-4xl">
             Built for Verifiable Digital Trust

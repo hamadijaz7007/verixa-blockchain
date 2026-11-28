@@ -1,7 +1,7 @@
 {
-  "name": "certichain",
+  "name": "VERISYL",
   "version": "1.0.0",
-  "description": "CertiChain – Blockchain-Based Certificate Verification System on Avalanche Fuji Testnet",
+  "description": "VERISYL – Blockchain-Based Certificate Verification System on Avalanche Fuji Testnet",
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",

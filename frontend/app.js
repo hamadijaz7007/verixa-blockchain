@@ -1,5 +1,5 @@
 /**
- * CertiChain Frontend Application
+ * VERISYL Frontend Application
  * Uses Ethers.js v6 with MetaMask (for admin transactions) and a public
  * Avalanche Fuji RPC provider (for wallet-free public certificate verification).
  */
@@ -111,9 +111,8 @@ function setButtonLoading(button, isLoading, loadingText) {
 }
 
 function showGlobalAlert(message, type = "error") {
-  els.globalAlert.className = `alert ${
-    type === "success" ? "feedback-success" : "feedback-error"
-  }`;
+  els.globalAlert.className = `alert ${type === "success" ? "feedback-success" : "feedback-error"
+    }`;
   els.globalAlert.textContent = message;
   els.globalAlert.classList.remove("hidden");
 }
@@ -151,7 +150,7 @@ async function loadContractConfig() {
   state.readProvider = createFujiReadProvider(FUJI_CONFIG.rpcUrl);
 
   try {
-    let config = window.CERTICHAIN_CONTRACT;
+    let config = window.VERISYL_CONTRACT;
     if (!config) {
       const response = await fetch("./contract.json", { cache: "no-store" });
       if (!response.ok) {
@@ -485,8 +484,8 @@ async function handleIssueCertificate(event) {
       els.issueFeedback,
       `<strong>Certificate Issued Successfully!</strong><br />
        Certificate ID <strong>${escapeHtml(
-         certificateId
-       )}</strong> is now stored on Avalanche Fuji (Block #${receipt.blockNumber}).<br />
+        certificateId
+      )}</strong> is now stored on Avalanche Fuji (Block #${receipt.blockNumber}).<br />
        Tx Hash: <a href="${txUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(
         tx.hash
       )}</a>`,
@@ -619,8 +618,8 @@ async function handleVerifyCertificate(event) {
           <span class="badge badge-warning">No On-Chain Record</span>
         </div>
         <p>No certificate with ID <strong>${escapeHtml(
-          certificateId
-        )}</strong> exists on the Avalanche Fuji smart contract.</p>
+        certificateId
+      )}</strong> exists on the Avalanche Fuji smart contract.</p>
       `;
     } else {
       const statusClass = isValid ? "status-valid" : "status-revoked";

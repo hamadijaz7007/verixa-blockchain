@@ -7,7 +7,7 @@ async function main() {
   const network = await hre.ethers.provider.getNetwork();
 
   console.log("==========================================");
-  console.log("Deploying CertiChain CertificateVerification");
+  console.log("Deploying VERISYL CertificateVerification");
   console.log("==========================================");
   console.log("Network Name   :", hre.network.name);
   console.log("Chain ID       :", network.chainId.toString());
@@ -78,7 +78,7 @@ async function main() {
   );
   fs.writeFileSync(
     frontendJsConfigPath,
-    `window.CERTICHAIN_CONTRACT = ${JSON.stringify(contractData, null, 2)};\n`,
+    `window.VERISYL_CONTRACT = ${JSON.stringify(contractData, null, 2)};\n`,
     "utf8"
   );
 
