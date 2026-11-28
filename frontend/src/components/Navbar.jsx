@@ -94,7 +94,7 @@ export default function Navbar({
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    className={`relative px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                    className={`relative rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
                       isActive
                         ? "text-[#F4F8FF]"
                         : "text-[#91A3BC] hover:text-[#F4F8FF]"
@@ -102,26 +102,23 @@ export default function Navbar({
                     whileHover="hover"
                     animate={isActive ? "active" : "idle"}
                   >
-                    {/* Animated underline for active state */}
-                    <motion.span
-                      layoutId="activeNavUnderline"
-                      className="absolute bottom-0 left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#16C8FF] to-[#4778FF]"
-                      variants={{
-                        active: { width: "60%", opacity: 1 },
-                        idle: { width: "0%", opacity: 0 },
-                      }}
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                    {/* Hover glow — no border, no box */}
-                    <motion.span
-                      className="absolute inset-0 rounded-lg"
-                      variants={{
-                        hover: { backgroundColor: "rgba(22,200,255,0.07)" },
-                        idle: { backgroundColor: "rgba(22,200,255,0)" },
-                        active: { backgroundColor: "rgba(22,200,255,0.05)" },
-                      }}
-                      transition={{ duration: 0.18 }}
-                    />
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavPill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-xl border border-[#16C8FF]/40 bg-[#16C8FF]/15 shadow-glow"
+                      />
+                    )}
+                    {!isActive && (
+                      <motion.span
+                        className="absolute inset-0 rounded-xl bg-[#16C8FF]/0"
+                        variants={{
+                          hover: { backgroundColor: "rgba(22,200,255,0.08)" },
+                          idle: { backgroundColor: "rgba(22,200,255,0)" },
+                        }}
+                        transition={{ duration: 0.2 }}
+                      />
+                    )}
                     <span className="relative z-10">{item.label}</span>
                   </motion.button>
                 );
@@ -131,11 +128,11 @@ export default function Navbar({
             {/* Right Wallet Controls */}
             <div className="hidden items-center gap-2.5 sm:flex">
               <motion.button
-                whileHover={{ opacity: 0.85 }}
+                whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={onConnectWallet}
-                className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-[#8DEBFF] transition-colors duration-200 hover:text-[#F4F8FF]"
+                className="flex items-center gap-2 rounded-xl border border-[#16C8FF]/45 bg-gradient-to-r from-[#16C8FF]/20 to-[#4778FF]/25 px-4 py-2 text-sm font-semibold text-[#F4F8FF] shadow-glow transition hover:border-[#8DEBFF] hover:shadow-glow-strong"
               >
                 <Wallet className="h-4 w-4 text-[#16C8FF]" />
                 <span>
