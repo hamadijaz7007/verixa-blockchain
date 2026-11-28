@@ -1,6 +1,6 @@
 import React from "react";
 import { ExternalLink, ShieldCheck } from "lucide-react";
-import { FUJI_CONFIG, shortenAddress } from "../blockchain/useCertiChain";
+import { FUJI_CONFIG, shortenAddress } from "../blockchain/useVERISYL";
 
 export default function Footer({ contractAddress, onNavigate }) {
   const explorerUrl = contractAddress
@@ -15,7 +15,7 @@ export default function Footer({ contractAddress, onNavigate }) {
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-5 w-5 text-[#16C8FF]" />
               <span className="font-display text-lg font-bold tracking-[0.14em] text-[#F4F8FF]">
-                CERTICHAIN
+                VERISYL
               </span>
             </div>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#91A3BC]">
@@ -95,7 +95,7 @@ export default function Footer({ contractAddress, onNavigate }) {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#16C8FF]/10 pt-6 text-xs text-[#91A3BC]">
-          <span>&copy; {new Date().getFullYear()} CERTICHAIN. Trust. Verify. Prove.</span>
+          <span>&copy; {new Date().getFullYear()} VERISYL. Trust. Verify. Prove.</span>
           <span>Powered by Avalanche Fuji C-Chain</span>
         </div>
       </div>
