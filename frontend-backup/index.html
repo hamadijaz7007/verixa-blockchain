@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CertiChain – Blockchain-Based Certificate Verification System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#home" class="brand" data-nav="home">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">CERTICHAIN</span>
+            <span class="brand-sub">Avalanche Fuji Verification</span>
+          </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Main Navigation">
+          <button class="nav-link active" data-section="home" type="button">Home</button>
+          <button class="nav-link" data-section="issue" type="button">Issue Certificate</button>
+          <button class="nav-link" data-section="verify" type="button">Verify Certificate</button>
+        </nav>
+
+        <div class="wallet-controls">
+          <span id="network-badge" class="badge badge-neutral">
+            <span class="dot"></span>
+            <span id="network-label">Not Connected</span>
+          </span>
+          <button id="connect-wallet-btn" class="btn btn-primary btn-sm" type="button">
+            Connect Wallet
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Wrong Network Warning Banner -->
+    <div id="network-warning" class="network-banner hidden" role="alert">
+      <div class="container network-banner-inner">
+        <div class="network-banner-text">
+          <strong>Wrong Network Detected:</strong>
+          Please switch MetaMask to <strong>Avalanche Fuji C-Chain (Chain ID: 43113)</strong> to issue or revoke certificates.
+        </div>
+        <button id="switch-network-btn" class="btn btn-warning btn-sm" type="button">
+          Switch to Avalanche Fuji
+        </button>
+      </div>
+    </div>
+
+    <!-- Contract Not Configured Banner -->
+    <div id="contract-warning" class="network-banner banner-info hidden" role="status">
+      <div class="container network-banner-inner">
+        <div class="network-banner-text">
+          <strong>Smart Contract Not Deployed Yet:</strong>
+          Deploy <code>CertificateVerification.sol</code> to Avalanche Fuji to activate live blockchain issuance and verification.
+        </div>
+      </div>
+    </div>
+
+    <main class="container main-content">
+      <!-- Global Toast / Alert Container -->
+      <div id="global-alert" class="alert hidden" role="alert"></div>
+
+      <!-- SECTION 1: HOME -->
+      <section id="section-home" class="page-section active">
+        <div class="hero-card">
+          <div class="hero-pill">Avalanche Fuji C-Chain Testnet</div>
+          <h1 class="hero-title">CERTICHAIN</h1>
+          <p class="hero-subtitle">Blockchain-Based Certificate Verification System</p>
+          <p class="hero-description">
+            CertiChain eliminates fake credentials by recording tamper-proof academic and course certificates directly on the Avalanche Fuji blockchain. Authorized institutions can issue and revoke certificates, while employers and students can verify authenticity anytime without even needing a wallet.
+          </p>
+
+          <div class="hero-actions">
+            <button id="hero-connect-btn" class="btn btn-primary btn-lg" type="button">
+              Connect Wallet
+            </button>
+            <button class="btn btn-outline-light btn-lg" data-section="issue" type="button">
+              Issue Certificate
+            </button>
+            <button class="btn btn-accent btn-lg" data-section="verify" type="button">
+              Verify Certificate
+            </button>
+          </div>
+
+          <div class="wallet-status-strip">
+            <div class="status-item">
+              <span class="status-label">Wallet Status</span>
+              <span id="home-wallet-status" class="status-value">Disconnected</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Connected Network</span>
+              <span id="home-network-status" class="status-value">Public Fuji RPC (Read-Only)</span>
+            </div>
+            <div class="status-item">
+              <span class="status-label">Contract Address</span>
+              <span id="home-contract-address" class="status-value">Loading...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- How It Works -->
+        <div class="section-header">
+          <h2>How CertiChain Works</h2>
+          <p>Three simple steps from certificate creation to instant public verification.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="info-card">
+            <div class="step-number">01</div>
+            <h3>Admin Connects &amp; Issues</h3>
+            <p>
+              The authorized institution connects its MetaMask owner wallet on Avalanche Fuji and submits the student's certificate details.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="step-number">02</div>
+            <h3>Stored on Avalanche Fuji</h3>
+            <p>
+              The smart contract permanently records the Certificate ID, student name, course, organization, timestamp, and issuer address on-chain.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <div class="step-number">03</div>
+            <h3>Anyone Can Verify</h3>
+            <p>
+              Employers or verifiers enter a Certificate ID to check real-time blockchain records and confirm whether a certificate is Valid, Revoked, or Not Found.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ISSUE CERTIFICATE -->
+      <section id="section-issue" class="page-section hidden">
+        <div class="page-heading">
+          <h2>Issue &amp; Manage Certificates</h2>
+          <p>Only the authorized contract owner wallet can issue or revoke certificates on Avalanche Fuji.</p>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Issue Form Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Issue New Certificate</h3>
+              <span id="owner-role-badge" class="badge badge-neutral">Checking wallet...</span>
+            </div>
+
+            <form id="issue-form" novalidate>
+              <div class="form-group">
+                <label for="student-name">Student Name</label>
+                <input
+                  type="text"
+                  id="student-name"
+                  placeholder="e.g., Alice Johnson"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="certificate-id">Certificate ID</label>
+                <input
+                  type="text"
+                  id="certificate-id"
+                  placeholder="e.g., CERT-2026-001"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="course-name">Course Name</label>
+                <input
+                  type="text"
+                  id="course-name"
+                  placeholder="e.g., Blockchain & Smart Contract Development"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="issuing-org">Issuing Organization</label>
+                <input
+                  type="text"
+                  id="issuing-org"
+                  placeholder="e.g., Department of Computer Science"
+                  required
+                />
+              </div>
+
+              <button id="issue-submit-btn" class="btn btn-primary btn-block" type="submit">
+                <span class="btn-text">Issue Certificate</span>
+                <span class="spinner hidden" aria-hidden="true"></span>
+              </button>
+            </form>
+
+            <!-- Issue Result / Transaction Feedback -->
+            <div id="issue-feedback" class="tx-feedback hidden"></div>
+          </div>
+
+          <!-- Side Column: Wallet Access Check + Revoke Card -->
+          <div class="side-stack">
+            <div class="card">
+              <h3>Issuer Authorization Status</h3>
+              <div class="detail-list">
+                <div class="detail-row">
+                  <span>Connected Wallet</span>
+                  <strong id="issue-connected-wallet">Not connected</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Contract Owner</span>
+                  <strong id="issue-contract-owner">Loading...</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Target Network</span>
+                  <strong>Avalanche Fuji (43113)</strong>
+                </div>
+              </div>
+              <p class="helper-note">
+                If your wallet is not the contract owner, MetaMask transactions to issue or revoke will be rejected by the smart contract.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Revoke Certificate</h3>
+                <span class="badge badge-danger-soft">Admin Only</span>
+              </div>
+              <p class="helper-note" style="margin-top: 0; margin-bottom: 1rem;">
+                If a certificate was issued in error or invalidated, mark it as revoked on-chain.
+              </p>
+              <form id="revoke-form" novalidate>
+                <div class="form-group">
+                  <label for="revoke-certificate-id">Certificate ID to Revoke</label>
+                  <input
+                    type="text"
+                    id="revoke-certificate-id"
+                    placeholder="e.g., CERT-2026-001"
+                    required
+                  />
+                </div>
+                <button id="revoke-submit-btn" class="btn btn-danger btn-block" type="submit">
+                  <span class="btn-text">Revoke Certificate</span>
+                  <span class="spinner hidden" aria-hidden="true"></span>
+                </button>
+              </form>
+              <div id="revoke-feedback" class="tx-feedback hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: VERIFY CERTIFICATE -->
+      <section id="section-verify" class="page-section hidden">
+        <div class="page-heading">
+          <h2>Verify a Certificate</h2>
+          <p>Enter a Certificate ID to query the Avalanche Fuji blockchain directly. No wallet connection required.</p>
+        </div>
+
+        <div class="card verify-search-card">
+          <form id="verify-form" class="verify-form" novalidate>
+            <div class="form-group verify-input-group">
+              <label for="verify-certificate-id">Certificate ID</label>
+              <input
+                type="text"
+                id="verify-certificate-id"
+                placeholder="Enter Certificate ID (e.g., CERT-2026-001)"
+                required
+              />
+            </div>
+            <button id="verify-submit-btn" class="btn btn-primary verify-btn" type="submit">
+              <span class="btn-text">Verify Certificate</span>
+              <span class="spinner hidden" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Verification Result Display -->
+        <div id="verify-result" class="verify-result hidden"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>CertiChain &mdash; University Blockchain Mini-Project on Avalanche Fuji Testnet</span>
+        <span id="footer-explorer-link"></span>
+      </div>
+    </footer>
+
+    <!-- Ethers.js v6 Browser UMD Build -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+    <script src="./contract-config.js"></script>
+    <script src="./app.js?v=3"></script>
+  </body>
+</html>
+

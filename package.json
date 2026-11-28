@@ -1,0 +1,26 @@
+{
+  "name": "certichain",
+  "version": "1.0.0",
+  "description": "CertiChain – Blockchain-Based Certificate Verification System on Avalanche Fuji Testnet",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:fuji": "hardhat run scripts/deploy.js --network fuji",
+    "frontend": "python -m http.server 8080 --directory frontend"
+  },
+  "keywords": [
+    "blockchain",
+    "solidity",
+    "hardhat",
+    "avalanche",
+    "fuji",
+    "certificate-verification",
+    "ethers"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "dotenv": "^16.4.7",
+    "hardhat": "^2.30.0"
+  }
+}

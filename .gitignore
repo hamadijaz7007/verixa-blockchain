@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment variables (contains private keys - never commit!)
+.env
+
+# Hardhat generated files
+cache/
+artifacts/
+typechain-types/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,718 @@
+/**
+ * CertiChain Frontend Application
+ * Uses Ethers.js v6 with MetaMask (for admin transactions) and a public
+ * Avalanche Fuji RPC provider (for wallet-free public certificate verification).
+ */
+
+const FUJI_CONFIG = {
+  chainIdNumber: 43113,
+  chainIdHex: "0xA869",
+  chainName: "Avalanche Fuji C-Chain",
+  rpcUrl: "https://api.avax-test.network/ext/bc/C/rpc",
+  fallbackRpcUrl: "https://avalanche-fuji-c-chain-rpc.publicnode.com",
+  currencySymbol: "AVAX",
+  currencyDecimals: 18,
+  explorerUrl: "https://subnets-test.avax.network/c-chain",
+};
+
+const state = {
+  contractAddress: null,
+  contractAbi: null,
+  contractOwner: null,
+  readProvider: null,
+  browserProvider: null,
+  signer: null,
+  currentAccount: null,
+  currentChainId: null,
+};
+
+// DOM references
+const els = {
+  navButtons: document.querySelectorAll("[data-section]"),
+  sections: {
+    home: document.getElementById("section-home"),
+    issue: document.getElementById("section-issue"),
+    verify: document.getElementById("section-verify"),
+  },
+  connectWalletBtn: document.getElementById("connect-wallet-btn"),
+  heroConnectBtn: document.getElementById("hero-connect-btn"),
+  networkBadge: document.getElementById("network-badge"),
+  networkLabel: document.getElementById("network-label"),
+  networkWarning: document.getElementById("network-warning"),
+  switchNetworkBtn: document.getElementById("switch-network-btn"),
+  contractWarning: document.getElementById("contract-warning"),
+  globalAlert: document.getElementById("global-alert"),
+
+  homeWalletStatus: document.getElementById("home-wallet-status"),
+  homeNetworkStatus: document.getElementById("home-network-status"),
+  homeContractAddress: document.getElementById("home-contract-address"),
+  footerExplorerLink: document.getElementById("footer-explorer-link"),
+
+  ownerRoleBadge: document.getElementById("owner-role-badge"),
+  issueConnectedWallet: document.getElementById("issue-connected-wallet"),
+  issueContractOwner: document.getElementById("issue-contract-owner"),
+
+  issueForm: document.getElementById("issue-form"),
+  issueSubmitBtn: document.getElementById("issue-submit-btn"),
+  issueFeedback: document.getElementById("issue-feedback"),
+  studentNameInput: document.getElementById("student-name"),
+  certificateIdInput: document.getElementById("certificate-id"),
+  courseNameInput: document.getElementById("course-name"),
+  issuingOrgInput: document.getElementById("issuing-org"),
+
+  revokeForm: document.getElementById("revoke-form"),
+  revokeSubmitBtn: document.getElementById("revoke-submit-btn"),
+  revokeFeedback: document.getElementById("revoke-feedback"),
+  revokeCertificateIdInput: document.getElementById("revoke-certificate-id"),
+
+  verifyForm: document.getElementById("verify-form"),
+  verifySubmitBtn: document.getElementById("verify-submit-btn"),
+  verifyCertificateIdInput: document.getElementById("verify-certificate-id"),
+  verifyResult: document.getElementById("verify-result"),
+};
+
+// Utility helpers
+function shortenAddress(address) {
+  if (!address) return "";
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = String(text ?? "");
+  return div.innerHTML;
+}
+
+function formatTimestamp(unixSeconds) {
+  const num = Number(unixSeconds);
+  if (!num) return "N/A";
+  return new Date(num * 1000).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function setButtonLoading(button, isLoading, loadingText) {
+  const textEl = button.querySelector(".btn-text");
+  const spinnerEl = button.querySelector(".spinner");
+  if (!button.dataset.defaultText && textEl) {
+    button.dataset.defaultText = textEl.textContent;
+  }
+  button.disabled = isLoading;
+  if (spinnerEl) {
+    spinnerEl.classList.toggle("hidden", !isLoading);
+  }
+  if (textEl) {
+    textEl.textContent = isLoading ? loadingText : button.dataset.defaultText;
+  }
+}
+
+function showGlobalAlert(message, type = "error") {
+  els.globalAlert.className = `alert ${
+    type === "success" ? "feedback-success" : "feedback-error"
+  }`;
+  els.globalAlert.textContent = message;
+  els.globalAlert.classList.remove("hidden");
+}
+
+function hideGlobalAlert() {
+  els.globalAlert.classList.add("hidden");
+}
+
+function showBoxFeedback(container, html, type) {
+  container.className = `tx-feedback feedback-${type}`;
+  container.innerHTML = html;
+  container.classList.remove("hidden");
+}
+
+// Section navigation
+function navigateTo(sectionName) {
+  Object.entries(els.sections).forEach(([key, sectionEl]) => {
+    sectionEl.classList.toggle("hidden", key !== sectionName);
+    sectionEl.classList.toggle("active", key === sectionName);
+  });
+
+  document.querySelectorAll(".nav-link").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.section === sectionName);
+  });
+}
+
+// Load deployed contract address & ABI generated by scripts/deploy.js
+function createFujiReadProvider(url = FUJI_CONFIG.rpcUrl) {
+  return new ethers.JsonRpcProvider(url, FUJI_CONFIG.chainIdNumber, {
+    staticNetwork: true,
+  });
+}
+
+async function loadContractConfig() {
+  state.readProvider = createFujiReadProvider(FUJI_CONFIG.rpcUrl);
+
+  try {
+    let config = window.CERTICHAIN_CONTRACT;
+    if (!config) {
+      const response = await fetch("./contract.json", { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error("contract.json not found");
+      }
+      config = await response.json();
+    }
+    if (!config.contractAddress || !Array.isArray(config.abi)) {
+      throw new Error("Invalid contract configuration");
+    }
+
+    state.contractAddress = config.contractAddress;
+    state.contractAbi = config.abi;
+
+    const explorerAddrUrl = `${FUJI_CONFIG.explorerUrl}/address/${state.contractAddress}`;
+    els.homeContractAddress.innerHTML = `<a href="${explorerAddrUrl}" target="_blank" rel="noopener noreferrer">${shortenAddress(
+      state.contractAddress
+    )}</a>`;
+    els.footerExplorerLink.innerHTML = `<a href="${explorerAddrUrl}" target="_blank" rel="noopener noreferrer">View Contract on Fuji Explorer</a>`;
+    els.contractWarning.classList.add("hidden");
+
+    // Fetch contract owner from blockchain via read-only RPC (with fallback to contract.json owner)
+    try {
+      const readContract = new ethers.Contract(
+        state.contractAddress,
+        state.contractAbi,
+        state.readProvider
+      );
+      state.contractOwner = await readContract.owner();
+    } catch (rpcErr) {
+      console.warn("Primary Fuji RPC owner() check failed, trying fallback:", rpcErr.message);
+      try {
+        const fallbackProvider = createFujiReadProvider(FUJI_CONFIG.fallbackRpcUrl);
+        const fallbackContract = new ethers.Contract(
+          state.contractAddress,
+          state.contractAbi,
+          fallbackProvider
+        );
+        state.contractOwner = await fallbackContract.owner();
+        state.readProvider = fallbackProvider;
+      } catch (fallbackErr) {
+        if (config.owner) {
+          state.contractOwner = config.owner;
+        }
+      }
+    }
+
+    if (state.contractOwner) {
+      els.issueContractOwner.textContent = shortenAddress(state.contractOwner);
+    }
+  } catch (err) {
+    console.warn("Contract config not loaded yet:", err.message);
+    els.contractWarning.classList.remove("hidden");
+    els.homeContractAddress.textContent = "Not deployed yet";
+    els.issueContractOwner.textContent = "Not deployed yet";
+  }
+
+  updateWalletUI();
+}
+
+function getNetworkName(chainId) {
+  if (chainId === FUJI_CONFIG.chainIdNumber) return "Avalanche Fuji";
+  if (chainId === 43114) return "Avalanche Mainnet";
+  if (chainId === 1) return "Ethereum Mainnet";
+  if (chainId === 11155111) return "Sepolia Testnet";
+  if (chainId === 31337) return "Hardhat Local";
+  return `Chain ID ${chainId}`;
+}
+
+function updateWalletUI() {
+  const isConnected = Boolean(state.currentAccount);
+  const isFuji = state.currentChainId === FUJI_CONFIG.chainIdNumber;
+
+  if (isConnected) {
+    const shortAddr = shortenAddress(state.currentAccount);
+    els.connectWalletBtn.textContent = shortAddr;
+    els.heroConnectBtn.textContent = `Connected: ${shortAddr}`;
+    els.homeWalletStatus.textContent = `Connected (${shortAddr})`;
+    els.issueConnectedWallet.textContent = shortAddr;
+
+    const netName = getNetworkName(state.currentChainId);
+    els.networkLabel.textContent = netName;
+    els.homeNetworkStatus.textContent = `${netName} (Chain ID: ${state.currentChainId})`;
+
+    if (isFuji) {
+      els.networkBadge.className = "badge badge-success";
+      els.networkWarning.classList.add("hidden");
+    } else {
+      els.networkBadge.className = "badge badge-warning";
+      els.networkWarning.classList.remove("hidden");
+    }
+  } else {
+    els.connectWalletBtn.textContent = "Connect Wallet";
+    els.heroConnectBtn.textContent = "Connect Wallet";
+    els.homeWalletStatus.textContent = "Disconnected";
+    els.issueConnectedWallet.textContent = "Not connected";
+    els.networkLabel.textContent = "Wallet Disconnected";
+    els.networkBadge.className = "badge badge-neutral";
+    els.homeNetworkStatus.textContent = "Public Fuji RPC (Read-Only)";
+    els.networkWarning.classList.add("hidden");
+  }
+
+  // Update owner authorization badge on Issue page
+  if (!state.contractOwner) {
+    els.ownerRoleBadge.textContent = "Contract Not Ready";
+    els.ownerRoleBadge.className = "badge badge-neutral";
+  } else if (!isConnected) {
+    els.ownerRoleBadge.textContent = "Connect Wallet";
+    els.ownerRoleBadge.className = "badge badge-neutral";
+  } else if (
+    state.currentAccount.toLowerCase() === state.contractOwner.toLowerCase()
+  ) {
+    els.ownerRoleBadge.textContent = "Authorized Owner";
+    els.ownerRoleBadge.className = "badge badge-success";
+  } else {
+    els.ownerRoleBadge.textContent = "Not Contract Owner";
+    els.ownerRoleBadge.className = "badge badge-danger-soft";
+  }
+}
+
+async function syncWalletState() {
+  if (!window.ethereum) {
+    updateWalletUI();
+    return;
+  }
+
+  try {
+    state.browserProvider = new ethers.BrowserProvider(window.ethereum);
+    const accounts = await window.ethereum.request({ method: "eth_accounts" });
+    const chainHex = await window.ethereum.request({ method: "eth_chainId" });
+    state.currentChainId = parseInt(chainHex, 16);
+
+    if (accounts && accounts.length > 0) {
+      state.currentAccount = ethers.getAddress(accounts[0]);
+      state.signer = await state.browserProvider.getSigner();
+    } else {
+      state.currentAccount = null;
+      state.signer = null;
+    }
+  } catch (err) {
+    console.error("Failed to sync MetaMask state:", err);
+  }
+
+  updateWalletUI();
+}
+
+async function connectWallet() {
+  hideGlobalAlert();
+
+  if (!window.ethereum) {
+    showGlobalAlert(
+      "MetaMask was not detected. Please install the MetaMask browser extension to connect a wallet."
+    );
+    return;
+  }
+
+  try {
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+    await syncWalletState();
+  } catch (err) {
+    if (err.code === 4001) {
+      showGlobalAlert("Wallet connection was rejected in MetaMask.");
+    } else {
+      showGlobalAlert(`Could not connect wallet: ${err.message}`);
+    }
+  }
+}
+
+async function switchToFujiNetwork() {
+  hideGlobalAlert();
+
+  if (!window.ethereum) {
+    showGlobalAlert("MetaMask is required to switch networks.");
+    return;
+  }
+
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: FUJI_CONFIG.chainIdHex }],
+    });
+    await syncWalletState();
+  } catch (switchError) {
+    // Error code 4902 means Avalanche Fuji has not been added to MetaMask yet
+    if (switchError.code === 4902) {
+      try {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [
+            {
+              chainId: FUJI_CONFIG.chainIdHex,
+              chainName: FUJI_CONFIG.chainName,
+              nativeCurrency: {
+                name: "Avalanche",
+                symbol: FUJI_CONFIG.currencySymbol,
+                decimals: FUJI_CONFIG.currencyDecimals,
+              },
+              rpcUrls: [FUJI_CONFIG.rpcUrl],
+              blockExplorerUrls: [FUJI_CONFIG.explorerUrl],
+            },
+          ],
+        });
+        await syncWalletState();
+      } catch (addError) {
+        showGlobalAlert(`Failed to add Avalanche Fuji network: ${addError.message}`);
+      }
+    } else {
+      showGlobalAlert(`Failed to switch network: ${switchError.message}`);
+    }
+  }
+}
+
+function validateAdminPreconditions(feedbackContainer) {
+  if (!state.contractAddress || !state.contractAbi) {
+    showBoxFeedback(
+      feedbackContainer,
+      "Smart contract is not deployed yet. Deploy the contract to Avalanche Fuji first.",
+      "error"
+    );
+    return false;
+  }
+
+  if (!window.ethereum || !state.currentAccount || !state.signer) {
+    showBoxFeedback(
+      feedbackContainer,
+      "Please connect your MetaMask wallet first.",
+      "error"
+    );
+    return false;
+  }
+
+  if (state.currentChainId !== FUJI_CONFIG.chainIdNumber) {
+    showBoxFeedback(
+      feedbackContainer,
+      "Please switch MetaMask to the Avalanche Fuji C-Chain (Chain ID 43113).",
+      "error"
+    );
+    return false;
+  }
+
+  if (
+    state.contractOwner &&
+    state.currentAccount.toLowerCase() !== state.contractOwner.toLowerCase()
+  ) {
+    showBoxFeedback(
+      feedbackContainer,
+      `Unauthorized wallet. Only the contract owner (${shortenAddress(
+        state.contractOwner
+      )}) can perform this action.`,
+      "error"
+    );
+    return false;
+  }
+
+  return true;
+}
+
+function extractReadableError(err) {
+  if (!err) return "Unexpected blockchain error.";
+  if (err.code === "ACTION_REJECTED" || err.code === 4001) {
+    return "Transaction rejected by user in MetaMask.";
+  }
+  if (err.reason) return err.reason;
+
+  // Unwrap Ethers v6 "could not coalesce error" to show the real MetaMask/RPC message
+  const nestedMsg =
+    err?.info?.error?.data?.message ||
+    err?.info?.error?.message ||
+    err?.error?.data?.message ||
+    err?.error?.message ||
+    err?.data?.message;
+
+  if (nestedMsg) return nestedMsg;
+  if (err.shortMessage && err.shortMessage !== "could not coalesce error") {
+    return err.shortMessage;
+  }
+  return err.message || "Unexpected blockchain error.";
+}
+
+async function handleIssueCertificate(event) {
+  event.preventDefault();
+  els.issueFeedback.classList.add("hidden");
+
+  const studentName = els.studentNameInput.value.trim();
+  const certificateId = els.certificateIdInput.value.trim();
+  const courseName = els.courseNameInput.value.trim();
+  const issuingOrg = els.issuingOrgInput.value.trim();
+
+  if (!studentName || !certificateId || !courseName || !issuingOrg) {
+    showBoxFeedback(
+      els.issueFeedback,
+      "All fields (Student Name, Certificate ID, Course Name, Issuing Organization) are required.",
+      "error"
+    );
+    return;
+  }
+
+  if (!validateAdminPreconditions(els.issueFeedback)) {
+    return;
+  }
+
+  try {
+    setButtonLoading(els.issueSubmitBtn, true, "Waiting for MetaMask...");
+    const contract = new ethers.Contract(
+      state.contractAddress,
+      state.contractAbi,
+      state.signer
+    );
+
+    const tx = await contract.issueCertificate(
+      certificateId,
+      studentName,
+      courseName,
+      issuingOrg
+    );
+
+    const txUrl = `${FUJI_CONFIG.explorerUrl}/tx/${tx.hash}`;
+    showBoxFeedback(
+      els.issueFeedback,
+      `<strong>Transaction Submitted!</strong> Waiting for confirmation on Avalanche Fuji...<br />
+       Tx Hash: <a href="${txUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+        tx.hash
+      )}</a>`,
+      "pending"
+    );
+
+    setButtonLoading(els.issueSubmitBtn, true, "Confirming on Fuji...");
+    const receipt = await tx.wait();
+
+    showBoxFeedback(
+      els.issueFeedback,
+      `<strong>Certificate Issued Successfully!</strong><br />
+       Certificate ID <strong>${escapeHtml(
+         certificateId
+       )}</strong> is now stored on Avalanche Fuji (Block #${receipt.blockNumber}).<br />
+       Tx Hash: <a href="${txUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+        tx.hash
+      )}</a>`,
+      "success"
+    );
+    els.issueForm.reset();
+  } catch (err) {
+    showBoxFeedback(els.issueFeedback, escapeHtml(extractReadableError(err)), "error");
+  } finally {
+    setButtonLoading(els.issueSubmitBtn, false);
+  }
+}
+
+async function handleRevokeCertificate(event) {
+  event.preventDefault();
+  els.revokeFeedback.classList.add("hidden");
+
+  const certificateId = els.revokeCertificateIdInput.value.trim();
+  if (!certificateId) {
+    showBoxFeedback(
+      els.revokeFeedback,
+      "Please enter a Certificate ID to revoke.",
+      "error"
+    );
+    return;
+  }
+
+  if (!validateAdminPreconditions(els.revokeFeedback)) {
+    return;
+  }
+
+  try {
+    setButtonLoading(els.revokeSubmitBtn, true, "Waiting for MetaMask...");
+    const contract = new ethers.Contract(
+      state.contractAddress,
+      state.contractAbi,
+      state.signer
+    );
+
+    const tx = await contract.revokeCertificate(certificateId);
+    const txUrl = `${FUJI_CONFIG.explorerUrl}/tx/${tx.hash}`;
+
+    showBoxFeedback(
+      els.revokeFeedback,
+      `<strong>Revocation Submitted!</strong> Waiting for confirmation...<br />
+       Tx Hash: <a href="${txUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+        tx.hash
+      )}</a>`,
+      "pending"
+    );
+
+    setButtonLoading(els.revokeSubmitBtn, true, "Confirming Revocation...");
+    await tx.wait();
+
+    showBoxFeedback(
+      els.revokeFeedback,
+      `<strong>Certificate Revoked!</strong> Certificate ID <strong>${escapeHtml(
+        certificateId
+      )}</strong> is now marked invalid on-chain.<br />
+       Tx Hash: <a href="${txUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+        tx.hash
+      )}</a>`,
+      "success"
+    );
+    els.revokeForm.reset();
+  } catch (err) {
+    showBoxFeedback(els.revokeFeedback, escapeHtml(extractReadableError(err)), "error");
+  } finally {
+    setButtonLoading(els.revokeSubmitBtn, false);
+  }
+}
+
+async function handleVerifyCertificate(event) {
+  event.preventDefault();
+  els.verifyResult.classList.add("hidden");
+
+  const certificateId = els.verifyCertificateIdInput.value.trim();
+  if (!certificateId) {
+    showGlobalAlert("Please enter a Certificate ID to verify.");
+    return;
+  }
+
+  hideGlobalAlert();
+
+  if (!state.contractAddress || !state.contractAbi) {
+    showGlobalAlert(
+      "Smart contract is not deployed yet. Please deploy the contract to Avalanche Fuji first."
+    );
+    return;
+  }
+
+  try {
+    setButtonLoading(els.verifySubmitBtn, true, "Querying Blockchain...");
+
+    // Always use the public Fuji RPC provider so anyone can verify without MetaMask
+    let result;
+    try {
+      const readContract = new ethers.Contract(
+        state.contractAddress,
+        state.contractAbi,
+        state.readProvider
+      );
+      result = await readContract.verifyCertificate(certificateId);
+    } catch (rpcErr) {
+      const fallbackProvider = createFujiReadProvider(FUJI_CONFIG.fallbackRpcUrl);
+      const fallbackContract = new ethers.Contract(
+        state.contractAddress,
+        state.contractAbi,
+        fallbackProvider
+      );
+      result = await fallbackContract.verifyCertificate(certificateId);
+      state.readProvider = fallbackProvider;
+    }
+
+    const [
+      exists,
+      isValid,
+      studentName,
+      courseName,
+      issuingOrganization,
+      issueDate,
+      issuer,
+    ] = result;
+
+    if (!exists) {
+      els.verifyResult.className = "verify-result status-not-found";
+      els.verifyResult.innerHTML = `
+        <div class="verify-status-header">
+          <span class="verify-status-title">CERTIFICATE NOT FOUND</span>
+          <span class="badge badge-warning">No On-Chain Record</span>
+        </div>
+        <p>No certificate with ID <strong>${escapeHtml(
+          certificateId
+        )}</strong> exists on the Avalanche Fuji smart contract.</p>
+      `;
+    } else {
+      const statusClass = isValid ? "status-valid" : "status-revoked";
+      const statusHeading = isValid ? "CERTIFICATE VERIFIED" : "CERTIFICATE REVOKED";
+      const statusBadge = isValid
+        ? `<span class="badge badge-success">Authentic &amp; Valid</span>`
+        : `<span class="badge badge-danger-soft">Revoked by Issuer</span>`;
+      const issuerUrl = `${FUJI_CONFIG.explorerUrl}/address/${issuer}`;
+
+      els.verifyResult.className = `verify-result ${statusClass}`;
+      els.verifyResult.innerHTML = `
+        <div class="verify-status-header">
+          <span class="verify-status-title">${statusHeading}</span>
+          ${statusBadge}
+        </div>
+        <div class="cert-details-grid">
+          <div class="cert-field">
+            <span class="cert-field-label">Student Name</span>
+            <span class="cert-field-value">${escapeHtml(studentName)}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Certificate ID</span>
+            <span class="cert-field-value">${escapeHtml(certificateId)}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Course Name</span>
+            <span class="cert-field-value">${escapeHtml(courseName)}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Issuing Organization</span>
+            <span class="cert-field-value">${escapeHtml(issuingOrganization)}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Issue Date</span>
+            <span class="cert-field-value">${escapeHtml(formatTimestamp(issueDate))}</span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Issuer Wallet Address</span>
+            <span class="cert-field-value">
+              <a href="${issuerUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+        issuer
+      )}</a>
+            </span>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Current Status</span>
+            <span class="cert-field-value">${isValid ? "Valid" : "Revoked"}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    els.verifyResult.classList.remove("hidden");
+  } catch (err) {
+    showGlobalAlert(`Verification query failed: ${extractReadableError(err)}`);
+  } finally {
+    setButtonLoading(els.verifySubmitBtn, false);
+  }
+}
+
+function registerEventListeners() {
+  els.navButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.section || btn.dataset.nav;
+      if (target && els.sections[target]) {
+        navigateTo(target);
+      }
+    });
+  });
+
+  els.connectWalletBtn.addEventListener("click", connectWallet);
+  els.heroConnectBtn.addEventListener("click", connectWallet);
+  els.switchNetworkBtn.addEventListener("click", switchToFujiNetwork);
+
+  els.issueForm.addEventListener("submit", handleIssueCertificate);
+  els.revokeForm.addEventListener("submit", handleRevokeCertificate);
+  els.verifyForm.addEventListener("submit", handleVerifyCertificate);
+
+  if (window.ethereum) {
+    window.ethereum.on("accountsChanged", () => {
+      syncWalletState();
+    });
+    window.ethereum.on("chainChanged", () => {
+      syncWalletState();
+    });
+  }
+}
+
+// Initialize app
+document.addEventListener("DOMContentLoaded", async () => {
+  registerEventListeners();
+  await loadContractConfig();
+  await syncWalletState();
+});
+
