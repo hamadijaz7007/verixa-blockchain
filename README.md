@@ -1,4 +1,4 @@
-# CertiChain – Blockchain-Based Certificate Verification System
+# VERISYL – Blockchain-Based Certificate Verification System
 
 CertiChain is a beginner-friendly, decentralized web application built on the **Avalanche Fuji C-Chain Testnet**. It enables an authorized institution (the smart contract owner) to issue and revoke digital certificates on-chain, while allowing anyone (employers, universities, or students) to verify a certificate's authenticity instantly—without needing a crypto wallet.
 

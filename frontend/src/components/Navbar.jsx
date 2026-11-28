@@ -77,7 +77,7 @@ export default function Navbar({
               </div>
               <div>
                 <div className="font-display text-base font-bold tracking-[0.14em] text-[#F4F8FF]">
-                  CERTICHAIN
+                  VERISYL
                 </div>
                 <div className="text-[10px] font-medium tracking-[0.18em] text-[#91A3BC]">
                   TRUST. VERIFY. PROVE.
@@ -90,7 +90,7 @@ export default function Navbar({
               {NAV_ITEMS.map((item) => {
                 const isActive = activeTab === item.id;
                 return (
-                  <button
+                  <motion.button
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
@@ -99,6 +99,8 @@ export default function Navbar({
                         ? "text-[#F4F8FF]"
                         : "text-[#91A3BC] hover:text-[#F4F8FF]"
                     }`}
+                    whileHover="hover"
+                    animate={isActive ? "active" : "idle"}
                   >
                     {isActive && (
                       <motion.span
@@ -107,31 +109,24 @@ export default function Navbar({
                         className="absolute inset-0 rounded-xl border border-[#16C8FF]/40 bg-[#16C8FF]/15 shadow-glow"
                       />
                     )}
+                    {!isActive && (
+                      <motion.span
+                        className="absolute inset-0 rounded-xl bg-[#16C8FF]/0"
+                        variants={{
+                          hover: { backgroundColor: "rgba(22,200,255,0.08)" },
+                          idle: { backgroundColor: "rgba(22,200,255,0)" },
+                        }}
+                        transition={{ duration: 0.2 }}
+                      />
+                    )}
                     <span className="relative z-10">{item.label}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </nav>
 
-            {/* Right Wallet & Network Controls */}
+            {/* Right Wallet Controls */}
             <div className="hidden items-center gap-2.5 sm:flex">
-              {isConnected && (
-                <div
-                  className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
-                    isFuji
-                      ? "border-[#20DDA0]/35 bg-[#20DDA0]/10 text-[#20DDA0]"
-                      : "border-[#FF5C78]/40 bg-[#FF5C78]/10 text-[#FF5C78]"
-                  }`}
-                >
-                  {isFuji ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  ) : (
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                  )}
-                  <span>{getNetworkName(currentChainId)}</span>
-                </div>
-              )}
-
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}

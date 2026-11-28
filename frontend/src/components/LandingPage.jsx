@@ -75,11 +75,6 @@ export default function LandingPage({ onNavigate }) {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="lg:col-span-6"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#16C8FF]/35 bg-[#101B30]/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.2em] text-[#8DEBFF] shadow-glow">
-              <span className="h-2 w-2 rounded-full bg-[#16C8FF]" />
-              POWERED BY AVALANCHE BLOCKCHAIN
-            </div>
-
             <h1 className="mt-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#F4F8FF] sm:text-5xl lg:text-6xl">
               TRUST IS BUILT.
               <br />
@@ -129,26 +124,6 @@ export default function LandingPage({ onNavigate }) {
           </motion.div>
         </div>
 
-        {/* TRUST INDICATORS */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.5 }}
-          className="mt-8 grid gap-4 sm:grid-cols-3"
-        >
-          {TRUST_CAPABILITIES.map((label) => (
-            <div
-              key={label}
-              className="glass-panel flex items-center justify-center gap-3 rounded-2xl px-5 py-4 text-center"
-            >
-              <span className="h-2 w-2 rounded-full bg-[#16C8FF] shadow-glow" />
-              <span className="font-display text-xs font-semibold tracking-[0.18em] text-[#8DEBFF]">
-                {label}
-              </span>
-            </div>
-          ))}
-        </motion.div>
       </section>
 
       {/* HOW IT WORKS */}
