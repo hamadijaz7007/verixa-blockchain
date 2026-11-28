@@ -75,6 +75,11 @@ export default function LandingPage({ onNavigate }) {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="lg:col-span-6"
           >
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#16C8FF]/35 bg-[#101B30]/90 px-4 py-1.5 text-[11px] font-semibold tracking-[0.2em] text-[#8DEBFF] shadow-glow">
+              <span className="h-2 w-2 rounded-full bg-[#16C8FF]" />
+              POWERED BY AVALANCHE BLOCKCHAIN
+            </div>
+
             <h1 className="mt-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#F4F8FF] sm:text-5xl lg:text-6xl">
               TRUST IS BUILT.
               <br />
@@ -84,7 +89,7 @@ export default function LandingPage({ onNavigate }) {
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#91A3BC] sm:text-lg">
-              Verify digital certificates with confidence. CertiChain uses Avalanche
+              Verify digital certificates with confidence. VERISYL uses Avalanche
               blockchain technology to make certificate verification transparent,
               reliable, and tamper-resistant.
             </p>
